@@ -208,7 +208,8 @@
               <img class="size-12 rounded-full border-[3px] border-tint" src="img/customers/customer-6.jpg" alt="Customer photo" />
             </div>
             <p class="text-lg font-semibold">
-              <span class="font-bold text-primary-dark">250,000+</span> meals
+              <!-- ✅ التعديل: ضفنا data-count -->
+              <span class="font-bold text-primary-dark" data-count="250000">250,000+</span> meals
               delivered last year!
             </p>
           </div>
@@ -227,6 +228,29 @@
         </div>
       </div>
     </section>
+
+    <!-- ✅ الـ function الجديدة: حطها قبل </body> أو ف نهاية الصفحة -->
+    <script>
+      function animateCounter(el, duration = 1500) {
+        const target = Number(el.dataset.count);
+        const start = performance.now();
+
+        function update(now) {
+          const progress = Math.min((now - start) / duration, 1);
+          const value = Math.floor(progress * target);
+          el.textContent = value.toLocaleString("en-US") + (progress === 1 ? "+" : "");
+          if (progress < 1) requestAnimationFrame(update);
+        }
+
+        requestAnimationFrame(update);
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const counter = document.querySelector("[data-count]");
+        if (counter) animateCounter(counter);
+      });
+    </script>
+  </main>
 
     <!-- =====================================================
          FEATURED IN
