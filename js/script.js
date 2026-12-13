@@ -1,4 +1,4 @@
-console.log("Hello world!");
+console.log("Welcome!");
 
 const myName = "Jonas Schmedtmann";
 const h1 = document.querySelector(".heading-primary");
@@ -12,14 +12,19 @@ console.log(h1);
 // });
 
 ///////////////////////////////////////////////////////////
-// Set current year
-const yearEl = document.querySelector(".year");
-const currentYear = new Date().getFullYear();
-yearEl.textContent = currentYear;
+// Set current day
+function setCurrentDay() {
+  const yearEl = document.querySelector(".year");
+  if (!yearEl) return;
+
+  yearEl.textContent = new Date().toLocaleDateString("en-US", {
+    weekday: "long",
+  });
+}
+setCurrentDay();
 
 ///////////////////////////////////////////////////////////
 // Make mobile navigation work
-
 const btnNavEl = document.querySelector(".btn-mobile-nav");
 const headerEl = document.querySelector(".header");
 
@@ -29,36 +34,34 @@ btnNavEl.addEventListener("click", function () {
 
 ///////////////////////////////////////////////////////////
 // Smooth scrolling animation
-
 const allLinks = document.querySelectorAll("a:link");
 
 allLinks.forEach(function (link) {
   link.addEventListener("click", function (e) {
-    e.preventDefault();
     const href = link.getAttribute("href");
 
-    // Scroll back to top
-    if (href === "#")
-      window.scrollTo({
-        top: 0,
-        behavior: "smooth",
-      });
+    // Only handle internal links, so external links still work
+    if (href.startsWith("#")) {
+      e.preventDefault();
 
-    // Scroll to other links
-    if (href !== "#" && href.startsWith("#")) {
-      const sectionEl = document.querySelector(href);
-      sectionEl.scrollIntoView({ behavior: "smooth" });
+      // Scroll back to top
+      if (href === "#") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        // Scroll to a section
+        const sectionEl = document.querySelector(href);
+        if (sectionEl) sectionEl.scrollIntoView({ behavior: "smooth" });
+      }
     }
 
-    // Close mobile naviagtion
+    // Close mobile navigation
     if (link.classList.contains("main-nav-link"))
-      headerEl.classList.toggle("nav-open");
+      headerEl.classList.remove("nav-open");
   });
 });
 
 ///////////////////////////////////////////////////////////
 // Sticky navigation
-
 const sectionHeroEl = document.querySelector(".section-hero");
 
 const obs = new IntersectionObserver(
@@ -66,13 +69,7 @@ const obs = new IntersectionObserver(
     const ent = entries[0];
     console.log(ent);
 
-    if (ent.isIntersecting === false) {
-      document.body.classList.add("sticky");
-    }
-
-    if (ent.isIntersecting === true) {
-      document.body.classList.remove("sticky");
-    }
+    document.body.classList.toggle("sticky", !ent.isIntersecting);
   },
   {
     // In the viewport
@@ -86,7 +83,7 @@ obs.observe(sectionHeroEl);
 ///////////////////////////////////////////////////////////
 // Fixing flexbox gap property missing in some Safari versions
 function checkFlexGap() {
-  var flex = document.createElement("div");
+  const flex = document.createElement("div");
   flex.style.display = "flex";
   flex.style.flexDirection = "column";
   flex.style.rowGap = "1px";
@@ -95,8 +92,8 @@ function checkFlexGap() {
   flex.appendChild(document.createElement("div"));
 
   document.body.appendChild(flex);
-  var isSupported = flex.scrollHeight === 1;
-  flex.parentNode.removeChild(flex);
+  const isSupported = flex.scrollHeight === 1;
+  flex.remove();
   console.log(isSupported);
 
   if (!isSupported) document.body.classList.add("no-flexbox-gap");
